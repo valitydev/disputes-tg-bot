@@ -14,10 +14,12 @@ import java.util.Locale;
 public class PolyglotUtil {
 
     public static String prepareStatusMessage(MerchantDispute dispute, Locale replyLocale, Polyglot polyglot) {
-        var statusMessage = formatStatusMessage(dispute.getStatus());
-        var messageType = determineMessageType(dispute);
-        
-        return buildStatusMessage(dispute, statusMessage, messageType, replyLocale, polyglot);
+        return buildStatusMessage(dispute, dispute.getInvoiceId(), replyLocale, polyglot);
+    }
+
+    public static String prepareFinalStatusMessage(MerchantDispute dispute, Locale replyLocale, Polyglot polyglot) {
+        String invoicePaymentId = FormatUtil.formatPaymentId(dispute.getInvoiceId(), dispute.getPaymentId());
+        return buildStatusMessage(dispute, invoicePaymentId, replyLocale, polyglot);
     }
 
     private static String formatStatusMessage(DisputeStatus status) {
@@ -53,28 +55,29 @@ public class PolyglotUtil {
         return MessageType.STATUS;
     }
 
-    private static String buildStatusMessage(MerchantDispute dispute, String statusMessage, MessageType messageType, 
-                                           Locale replyLocale, Polyglot polyglot) {
-        return switch (messageType) {
+    private static String buildStatusMessage(MerchantDispute dispute, String paymentReference,
+                                             Locale replyLocale, Polyglot polyglot) {
+        String statusMessage = formatStatusMessage(dispute.getStatus());
+        return switch (determineMessageType(dispute)) {
             case STATUS -> polyglot.getText(replyLocale, "dispute.status",
-                    dispute.getInvoiceId(), statusMessage);
+                    paymentReference, statusMessage);
             case STATUS_WITH_AMOUNT -> polyglot.getText(replyLocale, "dispute.status-amount",
-                    dispute.getInvoiceId(), statusMessage, FormatUtil.getFormattedAmount(dispute.getChangedAmount()));
+                    paymentReference, statusMessage, FormatUtil.getFormattedAmount(dispute.getChangedAmount()));
             case STATUS_WITH_EXTERNAL_ID -> polyglot.getText(replyLocale, "dispute.status-ext-id",
-                    dispute.getInvoiceId(), dispute.getExternalId(), statusMessage);
+                    paymentReference, dispute.getExternalId(), statusMessage);
             case STATUS_WITH_MESSAGE -> polyglot.getText(replyLocale, "dispute.status-message",
-                    dispute.getInvoiceId(), statusMessage, dispute.getMessage());
+                    paymentReference, statusMessage, dispute.getMessage());
             case STATUS_WITH_AMOUNT_EXTERNAL_ID -> polyglot.getText(replyLocale, "dispute.status-ext-id-amount",
-                    dispute.getInvoiceId(), dispute.getExternalId(), statusMessage,
+                    paymentReference, dispute.getExternalId(), statusMessage,
                     FormatUtil.getFormattedAmount(dispute.getChangedAmount()));
             case STATUS_WITH_AMOUNT_MESSAGE -> polyglot.getText(replyLocale, "dispute.status-amount-message",
-                    dispute.getInvoiceId(), statusMessage, FormatUtil.getFormattedAmount(dispute.getChangedAmount()),
+                    paymentReference, statusMessage, FormatUtil.getFormattedAmount(dispute.getChangedAmount()),
                     dispute.getMessage());
             case STATUS_WITH_EXTERNAL_ID_MESSAGE -> polyglot.getText(replyLocale, "dispute.status-ext-id-message",
-                    dispute.getInvoiceId(), dispute.getExternalId(), statusMessage, dispute.getMessage());
+                    paymentReference, dispute.getExternalId(), statusMessage, dispute.getMessage());
             case STATUS_WITH_AMOUNT_EXTERNAL_ID_MESSAGE ->
                     polyglot.getText(replyLocale, "dispute.status-ext-id-amount-message",
-                            dispute.getInvoiceId(), dispute.getExternalId(), statusMessage,
+                            paymentReference, dispute.getExternalId(), statusMessage,
                             FormatUtil.getFormattedAmount(dispute.getChangedAmount()), dispute.getMessage());
         };
     }

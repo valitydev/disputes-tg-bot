@@ -17,7 +17,7 @@ import org.telegram.telegrambots.meta.api.objects.InputFile;
 
 import java.util.UUID;
 
-import static dev.vality.disputes.tg.bot.util.PolyglotUtil.prepareStatusMessage;
+import static dev.vality.disputes.tg.bot.util.PolyglotUtil.prepareFinalStatusMessage;
 
 @Slf4j
 @Service
@@ -33,7 +33,7 @@ public class TelegramNotificationService {
     public void sendDisputeStatusToMerchant(MerchantDispute dispute) {
         try {
             merchantChatDao.getById(dispute.getChatId()).ifPresent(chat -> {
-                var reply = prepareStatusMessage(dispute, polyglot.getLocale(chat.getLocale()), polyglot);
+                var reply = prepareFinalStatusMessage(dispute, polyglot.getLocale(chat.getLocale()), polyglot);
                 telegramApiService.sendReplyTo(reply, chat.getChatId(), Math.toIntExact(dispute.getTgMessageId()));
             });
         } catch (Exception e) {
