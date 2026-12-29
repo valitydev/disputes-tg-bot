@@ -35,6 +35,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 
+import static dev.vality.disputes.tg.bot.util.FormatUtil.formatPaymentId;
 import static dev.vality.disputes.tg.bot.util.FormatUtil.prepareForLog;
 import static dev.vality.disputes.tg.bot.util.TelegramUtil.extractText;
 import static dev.vality.disputes.tg.bot.util.TelegramUtil.hasAttachment;
@@ -202,15 +203,11 @@ public class CreateDisputeHandler implements MerchantMessageHandler {
 
     private String buildDisputeCreatedReply(MerchantDispute dispute, DisputeInfoDto disputeInfoDto,
                                             Locale replyLocale) {
+        String invoicePaymentId = formatPaymentId(dispute.getInvoiceId(), dispute.getPaymentId());
         String extra = disputeInfoDto.getExtra() == null ? "" : disputeInfoDto.getExtra();
         return dispute.getExternalId() == null
-                ? polyglot.getText(replyLocale, "dispute.created-wo-external-id",
-                        dispute.getInvoiceId(),
-                extra) :
-                polyglot.getText(replyLocale, "dispute.created",
-                        dispute.getInvoiceId(),
-                        dispute.getExternalId(),
-                        extra);
+                ? polyglot.getText(replyLocale, "dispute.created-wo-external-id", invoicePaymentId, extra)
+                : polyglot.getText(replyLocale, "dispute.created", invoicePaymentId, dispute.getExternalId(), extra);
     }
 
     private void fillMissingPaymentInfo(DisputeInfoDto disputeInfoDto) throws InvoiceNotFound {
